@@ -5,19 +5,32 @@ updates:
     schedule:
       interval: weekly
     # A week before a new release is proposed, so a compromised or broken release is likely caught first.
+    # Majors wait longer, as early point releases often follow them.
     cooldown:
       default-days: 7
+      semver-major-days: 14
     ignore:
       # Node 24 is the supported floor; keep its types on 24.x.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+    # A dependency lands in the first group that matches it; majors outside these get their own PR.
     groups:
       dev-tooling:
         patterns: ['oxlint', 'oxfmt', 'tsrs', '@types/*', '@playwright/*', '@changesets/*']
+      # The provider SDKs release several times a week; batch them into one PR.
+      ai-sdks:
+        patterns: ['ai', '@ai-sdk/*', '@anthropic-ai/*']
+        update-types: ['minor', 'patch']
+      npm-minor-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     # A week before a new release is proposed, so a compromised or broken release is likely caught first.
     cooldown:
       default-days: 7
+    groups:
+      github-actions:
+        patterns: ['*']
